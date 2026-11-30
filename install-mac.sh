@@ -43,14 +43,14 @@ VERSION="${TAG#v}"
 DMG_NAME="Colony-${VERSION}-${DMG_ARCH}.dmg"
 BASE_URL="https://github.com/$REPO/releases/download/$TAG"
 
-TMPDIR_WORK="$(mktemp -d "${TMPDIR:-/tmp}/colony-install.XXXXXX")"
+TMPDIR_BASE="${TMPDIR:-/tmp}"
+TMPDIR_BASE="${TMPDIR_BASE%/}"
+TMPDIR_WORK="$(mktemp -d "${TMPDIR_BASE}/colony-install.XXXXXX")"
 MOUNT_DIR="$TMPDIR_WORK/mount"
 mkdir -p "$MOUNT_DIR"
 
 cleanup() {
-  if mount | grep -q "$MOUNT_DIR"; then
-    hdiutil detach "$MOUNT_DIR" -quiet >/dev/null 2>&1 || true
-  fi
+  hdiutil detach "$MOUNT_DIR" -force -quiet >/dev/null 2>&1 || true
   rm -rf "$TMPDIR_WORK"
 }
 trap cleanup EXIT INT TERM
